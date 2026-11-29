@@ -108,7 +108,7 @@ export class OpenAiCompatBrain implements Brain {
           'Reply with JSON only: {"duplicate_of": "<id or null>", "headline": "<question rewritten as one short question, max 70 chars, keep key nouns/numbers, no greetings>"}. ' +
           'Mark duplicate only if answering the existing question would fully answer the new one.',
         JSON.stringify({ new_question: text, open_questions: list }),
-        120,
+        700, // headroom for reasoning models (e.g. gpt-oss); short-answer models stop early anyway
       )
       const j = parseJsonObject(reply)
       if (!j) return fallback()
@@ -133,7 +133,7 @@ export class OpenAiCompatBrain implements Brain {
           'Write in the speaker\'s first person, plain text, max 280 characters, keep every concrete fact, date and number, ' +
           'drop filler and hedging, no greetings, no hashtags, no emojis. Output only the reply text.',
         `Question (asked by ${askerCount} people): ${headline}\n\nSpoken answer transcript:\n${transcript}`,
-        160,
+        900,
       )
       const s = out.trim().replace(/^["']|["']$/g, '')
       return s ? s.slice(0, 400) : heuristicSummary(transcript)
