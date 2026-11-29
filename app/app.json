@@ -1,0 +1,21 @@
+{
+  "package_id": "com.anishprakash.podium",
+  "edition": "202601",
+  "name": "Podium",
+  "version": "0.1.0",
+  "min_app_version": "2.2.10",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Talks to your Podium server, which relays questions from your Telegram group and posts your replies.",
+      "whitelist": ["https://podium.example.com"]
+    },
+    {
+      "name": "g2-microphone",
+      "desc": "Records your spoken answer while you hold the floor, so Podium can draft the reply to everyone who asked."
+    }
+  ],
+  "supported_languages": ["en"]
+}

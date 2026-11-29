@@ -1,0 +1,26 @@
+{
+  "name": "podium-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "sim": "evenhub-simulator http://localhost:5173",
+    "qr": "evenhub qr --url",
+    "pack": "npm run build && evenhub pack app.json dist -o podium.ehpk",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@evenrealities/even_hub_sdk": "^0.0.16",
+    "@evenrealities/pretext": "*"
+  },
+  "devDependencies": {
+    "@evenrealities/evenhub-cli": "*",
+    "@evenrealities/evenhub-simulator": "*",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}

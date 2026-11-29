@@ -1,0 +1,20 @@
+{
+  "name": "podium",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Podium: an AMA / live-talk host copilot for Even Realities G2. Audience questions from Telegram, ranked on your lens; answer by voice, Podium replies to every asker.",
+  "workspaces": [
+    "server",
+    "app"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:app": "npm run dev -w app",
+    "sim": "npm run sim -w app",
+    "demo:audience": "npm run demo:audience -w server",
+    "test": "npm test -w server && npm test -w app",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w app",
+    "build": "npm run build -w app"
+  },
+  "license": "MIT"
+}

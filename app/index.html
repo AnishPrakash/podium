@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Podium</title>
+    <style>
+      :root {
+        --text: #232323;
+        --dim: #7b7b7b;
+        --bg: #ffffff;
+        --surface: #eeeeee;
+        --input: rgba(35, 35, 35, 0.08);
+        --accent: #fef991;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --text: #ffffff;
+          --dim: #8a8a8a;
+          --bg: #111111;
+          --surface: #1a1a1a;
+          --input: rgba(255, 255, 255, 0.08);
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 20px;
+        background: var(--bg);
+        color: var(--text);
+        font: 16px/1.4 'FK Grotesk Neue', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        letter-spacing: -0.01em;
+      }
+      h1 { font-size: 34px; letter-spacing: -0.02em; margin: 0; }
+      h2 { font-size: 13px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); margin: 24px 0 8px; }
+      .sub { color: var(--dim); font-size: 13px; }
+      .card { background: var(--surface); border-radius: 16px; padding: 16px; margin-top: 12px; }
+      .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      button {
+        font: inherit; border: 0; border-radius: 999px; padding: 10px 16px;
+        background: var(--input); color: var(--text); cursor: pointer;
+      }
+      button.primary { background: var(--accent); color: #232323; font-weight: 600; }
+      button:disabled { opacity: 0.5; }
+      input, textarea {
+        font: inherit; width: 100%; border: 0; border-radius: 12px; padding: 10px 12px;
+        background: var(--input); color: var(--text);
+      }
+      textarea { min-height: 96px; resize: vertical; }
+      code.big { font-size: 28px; font-weight: 700; letter-spacing: 0.02em; }
+      /* Lens preview: exactly what the G2 shows. Green is used only here, mirroring the display. */
+      .lens {
+        position: relative; width: 100%; max-width: 576px; aspect-ratio: 2 / 1;
+        background: #000; border-radius: 14px; overflow: hidden; margin-top: 8px;
+        font: 15px/1.0 system-ui, sans-serif; color: #3cfa44;
+        container-type: inline-size;
+      }
+      .lens pre { margin: 0; position: absolute; left: 0; right: 0; white-space: pre-wrap; font: inherit;
+        font-size: 2.7cqw; line-height: 4.69cqw; padding: 0.7cqw 1.4cqw; overflow: hidden; }
+      #lens-h { top: 0; height: 12.2%; }
+      #lens-b { top: 13.2%; height: 74.3%; border: 1px solid #1f7a24; border-radius: 6px; padding: 1.4cqw; }
+      #lens-f { bottom: 0; height: 12.2%; color: #2bb232; }
+      .pad button { min-width: 64px; }
+      ul { padding-left: 18px; margin: 8px 0 0; }
+      li { margin-bottom: 6px; }
+      #toast { position: fixed; left: 20px; right: 20px; bottom: 20px; background: var(--text); color: var(--bg);
+        padding: 12px 16px; border-radius: 12px; }
+    </style>
+  </head>
+  <body>
+    <h1>Podium</h1>
+    <div class="sub"><span id="status">connecting…</span> · <span id="ai">…</span></div>
+    <div class="sub" id="mode"></div>
+
+    <h2>On your lens</h2>
+    <div class="lens" aria-label="G2 display preview">
+      <pre id="lens-h"></pre>
+      <pre id="lens-b"></pre>
+      <pre id="lens-f"></pre>
+    </div>
+    <div class="row pad" style="margin-top: 8px">
+      <button data-g="up">▲</button>
+      <button data-g="down">▼</button>
+      <button data-g="tap" class="primary">tap</button>
+      <button data-g="double">double-tap</button>
+      <button data-g="hold">hold</button>
+    </div>
+
+    <section id="pair" class="card" hidden>
+      <b>Link your Telegram group</b>
+      <ol>
+        <li>Add <span id="bot">your Podium bot</span> to the group as an <b>admin</b> (with “Pin messages”).</li>
+        <li>Send this in the group:</li>
+      </ol>
+      <code class="big" id="code">/podium ····</code>
+    </section>
+
+    <section id="review" class="card" hidden>
+      <b>Reply draft</b>
+      <div class="sub" id="transcript"></div>
+      <textarea id="draft" placeholder="The reply posted under the question…"></textarea>
+      <div class="row" style="margin-top: 8px">
+        <button id="save-draft">Save edit</button>
+        <button id="type-answer" hidden>Type answer (demo)</button>
+      </div>
+    </section>
+
+    <h2>Session</h2>
+    <div class="sub" id="counts"></div>
+    <ul id="answered"></ul>
+
+    <section id="demo" class="card" hidden>
+      <b>Demo audience</b>
+      <div class="sub">Server is in DEMO_MODE: a fake group with <span id="demo-count"></span> scripted messages, including duplicates and +1s.</div>
+      <div class="row" style="margin-top: 8px">
+        <button id="demo-bind">Link demo group</button>
+        <button id="demo-run" class="primary">Run audience</button>
+      </div>
+      <ul id="chatlog"></ul>
+    </section>
+
+    <h2>Server</h2>
+    <div class="row">
+      <input id="api-url" placeholder="https://your-podium-server" />
+      <button id="api-save">Save</button>
+    </div>
+
+    <div id="toast" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
